@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% load shop_tags %}
+{% block title %}Корзина — {{ SHOP_NAME }}{% endblock %}
+{% block content %}
+<div class="container page">
+  <h1 class="page-title">Корзина</h1>
+  {% with lines=cart.lines %}
+  {% if cart and lines %}
+  <div class="cart-layout">
+    <div class="cart-items">
+      {% for item in lines %}
+      <div class="cart-row">
+        <a class="cr-img" href="{{ item.product.get_absolute_url }}">
+          {% if item.product.image %}<img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">{% else %}<span class="ph"><i class="fa-regular fa-image"></i></span>{% endif %}
+        </a>
+        <div class="cr-info">
+          <a class="cr-title" href="{{ item.product.get_absolute_url }}">{{ item.product.name }}</a>
+          <div class="muted">{{ item.product.price|money }} за шт.{% if item.product.stock < item.quantity %} <span class="text-danger">· на складе только {{ item.product.stock }}</span>{% endif %}</div>
+        </div>
+        <form method="post" action="{% url 'cart:update' item.pk %}" class="cr-qty">
+          {% csrf_token %}
+          <input type="number" name="quantity" value="{{ item.quantity }}" min="0" max="{{ item.product.stock }}" class="form-control" aria-label="Количество">
+          <button type="submit" class="btn btn-outline-secondary btn-sm">Обновить</button>
+        </form>
+        <div class="cr-total">{{ item.line_total|money }}</div>
+        <form method="post" action="{% url 'cart:remove' item.pk %}">
+          {% csrf_token %}<button type="submit" class="icon-btn" aria-label="Удалить"><i class="fa-regular fa-trash-can"></i></button>
+        </form>
+      </div>
+      {% endfor %}
+    </div>
+
+    <aside class="summary">
+      <h2>Итого</h2>
+      {% if cart.coupon %}
+        <div class="coupon-applied">
+          <span><i class="fa-solid fa-ticket"></i> {{ cart.coupon.code }}</span>
+          <form method="post" action="{% url 'cart:coupon_remove' %}">{% csrf_token %}<button class="link-btn" type="submit">Убрать</button></form>
+        </div>
+      {% else %}
+        <form method="post" action="{% url 'cart:coupon_apply' %}" class="coupon-form">
+          {% csrf_token %}
+          <input type="text" name="code" class="form-control" placeholder="Промокод" maxlength="40" aria-label="Промокод" required>
+          <button type="submit" class="btn btn-outline-secondary">Применить</button>
+        </form>
+      {% endif %}
+      <dl class="totals">
+        <div><dt>Товары ({{ cart.count }})</dt><dd>{{ cart.subtotal|money }}</dd></div>
+        {% if cart.discount %}<div class="discount"><dt>Скидка</dt><dd>−{{ cart.discount|money }}</dd></div>{% endif %}
+        <div class="grand"><dt>К оплате</dt><dd>{{ cart.total|money }}</dd></div>
+      </dl>
+      <a class="btn btn-brand btn-lg w-100" href="{% url 'orders:checkout' %}">Оформить заказ</a>
+      <a class="btn btn-link w-100" href="{% url 'products:catalog' %}">Продолжить покупки</a>
+    </aside>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <i class="fa-solid fa-cart-shopping"></i>
+    <h2>Корзина пуста</h2>
+    <p>Добавьте товары из каталога.</p>
+    <a class="btn btn-brand" href="{% url 'products:catalog' %}">Перейти в каталог</a>
+  </div>
+  {% endif %}
+  {% endwith %}
+</div>
+{% endblock %}

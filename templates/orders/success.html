@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load shop_tags %}
+{% block title %}Заказ оформлен — {{ SHOP_NAME }}{% endblock %}
+{% block content %}
+<div class="container page narrow">
+  <div class="success-box">
+    <i class="fa-solid fa-circle-check"></i>
+    <h1>Спасибо за заказ!</h1>
+    <p>Заказ <strong>№{{ order.pk }}</strong> принят. Мы свяжемся с вами по номеру {{ order.phone }}.</p>
+  </div>
+  <section class="panel">
+    <h2>Состав заказа</h2>
+    <ul class="mini-items">
+      {% for item in order.items.all %}<li><span>{{ item.product_name }} × {{ item.quantity }}</span><strong>{{ item.line_total|money }}</strong></li>{% endfor %}
+    </ul>
+    <dl class="totals">
+      {% if order.discount_amount %}<div class="discount"><dt>Скидка {{ order.coupon_code }}</dt><dd>−{{ order.discount_amount|money }}</dd></div>{% endif %}
+      <div class="grand"><dt>Итого</dt><dd>{{ order.total_price|money }}</dd></div>
+    </dl>
+    <p class="muted">Доставка: {{ order.city }}, {{ order.address }}<br>Оплата: {{ order.get_payment_method_display }}</p>
+  </section>
+  <div class="center-actions">
+    <a class="btn btn-brand" href="{% url 'products:catalog' %}">Продолжить покупки</a>
+    {% if user.is_authenticated %}<a class="btn btn-outline-secondary" href="{% url 'orders:history' %}">Мои заказы</a>{% endif %}
+  </div>
+</div>
+{% endblock %}

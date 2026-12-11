@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load shop_tags %}
+{% block content %}
+<section class="hero">
+  <div class="container hero-inner">
+    <div class="hero-text">
+      <span class="hero-tag"><i class="fa-solid fa-bolt"></i> Новая коллекция</span>
+      <h1>Всё, что нужно, — <br>в одном месте</h1>
+      <p>Тысячи товаров, честные цены и доставка в день заказа. Оформите покупку за пару минут.</p>
+      <div class="hero-actions">
+        <a class="btn btn-brand btn-lg" href="{% url 'products:catalog' %}">Перейти в каталог</a>
+        <a class="btn btn-ghost btn-lg" href="{% url 'products:catalog' %}?sort=price_asc">Сначала дешёвые</a>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true"><i class="fa-solid fa-bag-shopping"></i></div>
+  </div>
+</section>
+
+{% if categories %}
+<section class="section">
+  <div class="container">
+    <div class="section-head"><h2>Категории</h2></div>
+    <div class="category-grid">
+      {% for category in categories %}
+        <a class="category-card" href="{{ category.get_absolute_url }}">
+          {% if category.image %}<img src="{{ category.image.url }}" alt="" loading="lazy">{% endif %}
+          <span class="cc-shade"></span>
+          <span class="cc-text"><strong>{{ category.name }}</strong><small>{{ category.product_count }} товаров</small></span>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% url 'products:catalog' as catalog_url %}
+{% include "includes/product_section.html" with title="Популярные товары" products=popular_products more_url=catalog_url %}
+{% include "includes/product_section.html" with title="Новинки" products=new_products more_url=catalog_url %}
+{% include "includes/product_section.html" with title="Рекомендуем" products=featured_products more_url=catalog_url %}
+
+{% if not popular_products %}
+<div class="container empty-state">
+  <i class="fa-solid fa-box-open"></i>
+  <h2>Товаров пока нет</h2>
+  <p>Добавьте товары в админке или выполните <code>python manage.py seed_demo</code>.</p>
+</div>
+{% endif %}
+
+<section class="section section-alt">
+  <div class="container advantages">
+    <div class="advantage"><i class="fa-solid fa-truck-fast"></i><h3>Быстрая доставка</h3><p>Привозим в день заказа по городу.</p></div>
+    <div class="advantage"><i class="fa-solid fa-shield-halved"></i><h3>Гарантия качества</h3><p>Только проверенные поставщики.</p></div>
+    <div class="advantage"><i class="fa-solid fa-rotate-left"></i><h3>Лёгкий возврат</h3><p>14 дней на возврат без лишних вопросов.</p></div>
+    <div class="advantage"><i class="fa-solid fa-headset"></i><h3>Поддержка</h3><p>Отвечаем на звонки и письма каждый день.</p></div>
+  </div>
+</section>
+{% endblock %}

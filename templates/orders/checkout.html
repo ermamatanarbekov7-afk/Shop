@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load shop_tags %}
+{% block title %}Оформление заказа — {{ SHOP_NAME }}{% endblock %}
+{% block content %}
+<div class="container page">
+  <h1 class="page-title">Оформление заказа</h1>
+  <form method="post" class="checkout-layout" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="checkout_token" value="{{ token }}">
+    <section class="panel">
+      <h2>Данные получателя</h2>
+      {% include "includes/form_fields.html" %}
+    </section>
+    <aside class="summary">
+      <h2>Ваш заказ</h2>
+      <ul class="mini-items">
+        {% for item in cart.lines %}
+          <li><span>{{ item.product.name }} × {{ item.quantity }}</span><strong>{{ item.line_total|money }}</strong></li>
+        {% endfor %}
+      </ul>
+      <dl class="totals">
+        <div><dt>Товары</dt><dd>{{ cart.subtotal|money }}</dd></div>
+        {% if cart.discount %}<div class="discount"><dt>Скидка {{ cart.coupon.code }}</dt><dd>−{{ cart.discount|money }}</dd></div>{% endif %}
+        <div class="grand"><dt>Итого</dt><dd>{{ cart.total|money }}</dd></div>
+      </dl>
+      <button type="submit" class="btn btn-brand btn-lg w-100">Подтвердить заказ</button>
+      <a class="btn btn-link w-100" href="{% url 'cart:detail' %}">Назад в корзину</a>
+    </aside>
+  </form>
+</div>
+{% endblock %}

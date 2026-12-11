@@ -1,0 +1,16 @@
+{% if page.has_other_pages %}
+<nav class="pagination-shop" aria-label="Страницы">
+  {% if page.has_previous %}
+    <a href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page.previous_page_number }}" aria-label="Назад"><i class="fa-solid fa-chevron-left"></i></a>
+  {% endif %}
+  {% for num in page.paginator.page_range %}
+    {% if num == page.number %}<span class="current">{{ num }}</span>
+    {% elif num > page.number|add:"-3" and num < page.number|add:"3" %}
+      <a href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ num }}">{{ num }}</a>
+    {% endif %}
+  {% endfor %}
+  {% if page.has_next %}
+    <a href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page.next_page_number }}" aria-label="Вперёд"><i class="fa-solid fa-chevron-right"></i></a>
+  {% endif %}
+</nav>
+{% endif %}

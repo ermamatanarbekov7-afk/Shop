@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Регистрация — {{ SHOP_NAME }}{% endblock %}
+{% block content %}
+<div class="container page narrow auth">
+  <div class="panel">
+    <h1>Регистрация</h1>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "includes/form_fields.html" %}
+      <button type="submit" class="btn btn-brand btn-lg w-100">Создать аккаунт</button>
+    </form>
+    <p class="muted center">Уже есть аккаунт? <a href="{% url 'accounts:login' %}">Войти</a></p>
+  </div>
+</div>
+{% endblock %}

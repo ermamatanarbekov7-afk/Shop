@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% load shop_tags %}
+{% block title %}{{ product.name }} — {{ SHOP_NAME }}{% endblock %}
+{% block description %}{{ product.description|truncatechars:150 }}{% endblock %}
+{% block content %}
+<div class="container page">
+  <nav class="crumbs">
+    <a href="{% url 'core:home' %}">Главная</a> <span>/</span>
+    <a href="{% url 'products:catalog' %}">Каталог</a> <span>/</span>
+    <a href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a> <span>/</span> {{ product.name }}
+  </nav>
+
+  <div class="product-layout">
+    {# Галерея без JS: radio-кнопки + CSS-селекторы :checked #}
+    <div class="gallery">
+      {% for url in gallery %}<input type="radio" name="gallery" id="g{{ forloop.counter }}" class="g-radio" {% if forloop.first %}checked{% endif %} aria-label="Фото {{ forloop.counter }}">{% endfor %}
+      <div class="g-main">
+        {% for url in gallery %}<img class="g-slide" src="{{ url }}" alt="{{ product.name }} — фото {{ forloop.counter }}">
+        {% empty %}<span class="ph ph-lg"><i class="fa-regular fa-image"></i></span>{% endfor %}
+      </div>
+      {% if gallery|length > 1 %}
+      <div class="g-thumbs">
+        {% for url in gallery %}<label for="g{{ forloop.counter }}"><img src="{{ url }}" alt=""></label>{% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="product-info">
+      <a class="pc-cat" href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a>
+      <h1>{{ product.name }}</h1>
+      <div class="detail-price">
+        <span class="price-now">{{ product.price|money }}</span>
+        {% if product.old_price %}<s class="price-old">{{ product.old_price|money }}</s><span class="badge-sale static">−{{ product.discount_percent }}%</span>{% endif %}
+      </div>
+      <p class="stock {% if product.in_stock %}in{% else %}out{% endif %}">
+        {% if product.in_stock %}<i class="fa-solid fa-circle-check"></i> В наличии: {{ product.stock }} шт.{% if product.stock <= 5 %} — осталось мало!{% endif %}
+        {% else %}<i class="fa-solid fa-circle-xmark"></i> Нет в наличии{% endif %}
+      </p>
+
+      {% if product.in_stock %}
+      <form method="post" action="{% url 'cart:add' product.pk %}" class="buy-form">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <label for="qty" class="visually-hidden">Количество</label>
+        <input type="number" id="qty" name="quantity" value="1" min="1" max="{{ max_qty }}" class="form-control qty-input" required>
+        <button type="submit" class="btn btn-brand btn-lg"><i class="fa-solid fa-cart-plus"></i> Добавить в корзину</button>
+      </form>
+      {% endif %}
+
+      {% if product.description %}<div class="description"><h2>Описание</h2>{{ product.description|linebreaks }}</div>{% endif %}
+    </div>
+  </div>
+
+  {% if related_products %}
+  <section class="related">
+    <h2>Похожие товары</h2>
+    <div class="product-grid">
+      {% for product in related_products %}{% include "includes/product_card.html" %}{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

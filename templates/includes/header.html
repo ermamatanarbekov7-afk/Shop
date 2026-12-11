@@ -1,0 +1,13 @@
+<header class="site-header">
+  <div class="container header-row">
+    <a class="logo" href="{% url 'core:home' %}"><i class="fa-solid fa-bag-shopping"></i><span>{{ SHOP_NAME }}</span></a>
+    {# Мобильное меню на чистом CSS: скрытый checkbox + label #}
+    <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Открыть меню">
+    <label for="nav-toggle" class="burger" aria-hidden="true"><i class="fa-solid fa-bars"></i></label>
+    <form class="search" method="get" action="{% url 'products:catalog' %}" role="search">
+      <input type="search" name="q" value="{{ request.GET.q }}" placeholder="Найти товар…" maxlength="100" aria-label="Поиск товаров">
+      <button type="submit" aria-label="Искать"><i class="fa-solid fa-magnifying-glass"></i></button>
+    </form>
+    {% include "includes/navbar.html" %}
+  </div>
+</header>

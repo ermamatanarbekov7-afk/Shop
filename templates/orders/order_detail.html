@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load shop_tags %}
+{% block title %}Заказ №{{ order.pk }} — {{ SHOP_NAME }}{% endblock %}
+{% block content %}
+<div class="container page">
+  <nav class="crumbs"><a href="{% url 'orders:history' %}">Мои заказы</a> <span>/</span> №{{ order.pk }}</nav>
+  <h1 class="page-title">Заказ №{{ order.pk }} <span class="status status-{{ order.status }}">{{ order.get_status_display }}</span></h1>
+  <div class="checkout-layout">
+    <section class="panel">
+      <h2>Товары</h2>
+      <ul class="mini-items">
+        {% for item in order.items.all %}
+          <li><span>{% if item.product %}<a href="{{ item.product.get_absolute_url }}">{{ item.product_name }}</a>{% else %}{{ item.product_name }}{% endif %} — {{ item.price|money }} × {{ item.quantity }}</span><strong>{{ item.line_total|money }}</strong></li>
+        {% endfor %}
+      </ul>
+      <dl class="totals">
+        <div><dt>Товары</dt><dd>{{ order.subtotal|money }}</dd></div>
+        {% if order.discount_amount %}<div class="discount"><dt>Скидка {{ order.coupon_code }}</dt><dd>−{{ order.discount_amount|money }}</dd></div>{% endif %}
+        <div class="grand"><dt>Итого</dt><dd>{{ order.total_price|money }}</dd></div>
+      </dl>
+    </section>
+    <aside class="summary">
+      <h2>Доставка и оплата</h2>
+      <p><strong>{{ order.full_name }}</strong><br>{{ order.phone }}<br>{{ order.email }}</p>
+      <p>{{ order.city }}, {{ order.address }}</p>
+      <p class="muted">Оплата: {{ order.get_payment_method_display }}<br>Создан: {{ order.created_at|date:"d.m.Y H:i" }}</p>
+      {% if order.comment %}<p class="muted">Комментарий: {{ order.comment }}</p>{% endif %}
+    </aside>
+  </div>
+</div>
+{% endblock %}

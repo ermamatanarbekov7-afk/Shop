@@ -1,0 +1,37 @@
+/* Mobile First: базовые стили в style.css, здесь — расширения для больших экранов */
+@media (min-width:576px){
+  .category-grid{grid-template-columns:repeat(2,1fr)}
+  .product-grid{gap:1.1rem}
+  .cart-row{grid-template-columns:80px 1fr auto auto auto}
+  .cr-qty{grid-column:auto}
+}
+@media (min-width:768px){
+  .product-grid{grid-template-columns:repeat(3,1fr)}
+  .category-grid{grid-template-columns:repeat(4,1fr)}
+  .advantages{grid-template-columns:repeat(4,1fr)}
+  .footer-grid{grid-template-columns:2fr 1fr 1.5fr}
+  .product-layout{grid-template-columns:1fr 1fr}
+  .checkout-layout{grid-template-columns:1.5fr 1fr}
+}
+@media (min-width:992px){
+  /* Десктоп: меню всегда открыто, бургер скрыт */
+  .burger{display:none}
+  .search{order:0;width:auto;flex:1;max-width:520px}
+  .navbar-shop{display:flex;order:0;width:auto;flex-direction:row;align-items:center;gap:.15rem;padding:0;margin-left:auto}
+  .nav-drop{position:relative}
+  .nav-drop-menu{display:none;position:absolute;top:100%;left:0;min-width:220px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-hover);padding:.5rem;z-index:60}
+  .nav-drop:hover .nav-drop-menu,.nav-drop:focus-within .nav-drop-menu{display:block;animation:fade .2s}
+  .hero-inner{grid-template-columns:1.3fr 1fr;padding-top:5rem;padding-bottom:5rem}
+  .hero-art{display:block}
+  .catalog-layout{grid-template-columns:260px 1fr;align-items:start}
+  .filters{position:sticky;top:5.5rem}
+  .filters-form{display:block}
+  .filters-title{cursor:default}
+  .product-grid-catalog{grid-template-columns:repeat(3,1fr)}
+  .cart-layout{grid-template-columns:1.8fr 1fr}
+  .summary{position:sticky;top:5.5rem}
+}
+@media (min-width:1200px){
+  .product-grid{grid-template-columns:repeat(4,1fr)}
+  .product-grid-catalog{grid-template-columns:repeat(3,1fr)}
+}

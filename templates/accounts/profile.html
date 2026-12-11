@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load shop_tags %}
+{% block title %}Личный кабинет — {{ SHOP_NAME }}{% endblock %}
+{% block content %}
+<div class="container page">
+  <h1 class="page-title">Личный кабинет</h1>
+  <div class="checkout-layout">
+    <section class="panel">
+      <h2>Личные данные</h2>
+      <p class="muted">Логин: <strong>{{ user.get_username }}</strong></p>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% include "includes/form_fields.html" %}
+        <button type="submit" class="btn btn-brand">Сохранить</button>
+      </form>
+    </section>
+    <aside class="summary">
+      <h2>Последние заказы</h2>
+      {% for order in recent_orders %}
+        <a class="order-card compact" href="{{ order.get_absolute_url }}">
+          <span>№{{ order.pk }} · {{ order.created_at|date:"d.m.Y" }}</span>
+          <span class="status status-{{ order.status }}">{{ order.get_status_display }}</span>
+          <strong>{{ order.total_price|money }}</strong>
+        </a>
+      {% empty %}<p class="muted">Заказов пока нет.</p>{% endfor %}
+      <a class="btn btn-outline-secondary w-100" href="{% url 'orders:history' %}">Все заказы</a>
+      <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit" class="btn btn-link w-100">Выйти</button></form>
+    </aside>
+  </div>
+</div>
+{% endblock %}

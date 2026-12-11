@@ -1,0 +1,13 @@
+{% if products %}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <h2>{{ title }}</h2>
+      <a href="{{ more_url }}" class="more-link">Смотреть все <i class="fa-solid fa-arrow-right"></i></a>
+    </div>
+    <div class="product-grid">
+      {% for product in products %}{% include "includes/product_card.html" %}{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}

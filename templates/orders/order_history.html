@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load shop_tags %}
+{% block title %}Мои заказы — {{ SHOP_NAME }}{% endblock %}
+{% block content %}
+<div class="container page">
+  <h1 class="page-title">История заказов</h1>
+  {% if page.object_list %}
+    <div class="order-list">
+      {% for order in page.object_list %}
+      <a class="order-card" href="{{ order.get_absolute_url }}">
+        <div><strong>Заказ №{{ order.pk }}</strong><div class="muted">{{ order.created_at|date:"d.m.Y H:i" }} · {{ order.items.all|length }} поз.</div></div>
+        <span class="status status-{{ order.status }}">{{ order.get_status_display }}</span>
+        <strong class="order-sum">{{ order.total_price|money }}</strong>
+      </a>
+      {% endfor %}
+    </div>
+    {% include "includes/pagination.html" %}
+  {% else %}
+    <div class="empty-state"><i class="fa-regular fa-clipboard"></i><h2>Заказов пока нет</h2><a class="btn btn-brand" href="{% url 'products:catalog' %}">В каталог</a></div>
+  {% endif %}
+</div>
+{% endblock %}

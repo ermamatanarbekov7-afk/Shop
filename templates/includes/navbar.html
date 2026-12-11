@@ -1,0 +1,27 @@
+<nav class="navbar-shop" aria-label="Главное меню">
+  <a href="{% url 'products:catalog' %}">Каталог</a>
+  <div class="nav-drop">
+    <span class="nav-drop-title" tabindex="0">Категории <i class="fa-solid fa-chevron-down"></i></span>
+    <div class="nav-drop-menu">
+      {% for category in nav_categories %}
+        <a href="{{ category.get_absolute_url }}">{{ category.name }}</a>
+      {% empty %}
+        <span class="muted px-3">Пока пусто</span>
+      {% endfor %}
+    </div>
+  </div>
+  {% if user.is_authenticated %}
+    <a href="{% url 'orders:history' %}">Мои заказы</a>
+    <a href="{% url 'accounts:profile' %}"><i class="fa-regular fa-user"></i> {{ user.get_username }}</a>
+    <form method="post" action="{% url 'accounts:logout' %}" class="inline-form">
+      {% csrf_token %}<button type="submit" class="link-btn">Выйти</button>
+    </form>
+  {% else %}
+    <a href="{% url 'accounts:login' %}">Войти</a>
+    <a href="{% url 'accounts:register' %}">Регистрация</a>
+  {% endif %}
+  <a class="cart-link" href="{% url 'cart:detail' %}">
+    <i class="fa-solid fa-cart-shopping"></i> Корзина
+    {% if cart_count %}<span class="cart-badge">{{ cart_count }}</span>{% endif %}
+  </a>
+</nav>

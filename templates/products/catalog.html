@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{% if current_category %}{{ current_category.name }}{% else %}Каталог{% endif %} — {{ SHOP_NAME }}{% endblock %}
+{% block content %}
+<div class="container page">
+  <nav class="crumbs"><a href="{% url 'core:home' %}">Главная</a> <span>/</span> Каталог{% if current_category %} <span>/</span> {{ current_category.name }}{% endif %}</nav>
+  <h1 class="page-title">{% if current_category %}{{ current_category.name }}{% else %}Каталог товаров{% endif %}</h1>
+
+  <div class="catalog-layout">
+    <aside class="filters">
+      <input type="checkbox" id="filters-toggle" class="filters-toggle">
+      <label for="filters-toggle" class="filters-title"><i class="fa-solid fa-sliders"></i> Фильтры</label>
+      <form method="get" class="filters-form">
+        <div class="form-row-shop"><label for="{{ form.q.id_for_label }}">Поиск по названию</label>{{ form.q }}</div>
+        <div class="form-row-shop"><label for="{{ form.category.id_for_label }}">Категория</label>{{ form.category }}</div>
+        <div class="form-row-shop">
+          <label>Цена, {{ SHOP_CURRENCY }}</label>
+          <div class="price-range">{{ form.min_price }}<span>—</span>{{ form.max_price }}</div>
+          {% for error in form.min_price.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+          {% for error in form.max_price.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="form-row-shop"><label for="{{ form.sort.id_for_label }}">Сортировка</label>{{ form.sort }}</div>
+        <button type="submit" class="btn btn-brand w-100">Применить</button>
+        <a class="btn btn-link w-100" href="{% url 'products:catalog' %}">Сбросить</a>
+      </form>
+    </aside>
+
+    <section class="catalog-results">
+      <p class="found">Найдено товаров: <strong>{{ total_found }}</strong></p>
+      {% if page.object_list %}
+        <div class="product-grid product-grid-catalog">
+          {% for product in page.object_list %}{% include "includes/product_card.html" %}{% endfor %}
+        </div>
+        {% include "includes/pagination.html" %}
+      {% else %}
+        <div class="empty-state"><i class="fa-solid fa-magnifying-glass"></i><h2>Ничего не найдено</h2><p>Измените параметры поиска или сбросьте фильтры.</p></div>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}
