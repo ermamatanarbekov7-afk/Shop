@@ -15,6 +15,7 @@
       </form>
     </section>
     <aside class="summary">
+      
       <h2>Последние заказы</h2>
       {% for order in recent_orders %}
         <a class="order-card compact" href="{{ order.get_absolute_url }}">
